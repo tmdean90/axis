@@ -1422,6 +1422,56 @@
         </div>
     </div>
 
+    <!-- Batch Email Modal -->
+    <div id="batch-email-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 class="modal-title">✉️ Email About Tasks</h2>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label class="form-label">To: <span id="batch-email-recipient" style="font-weight: 600;"></span></label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Tasks to Include:</label>
+                    <div id="batch-task-list" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 1rem;">
+                        <!-- Tasks will be populated here -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Type:</label>
+                    <select class="form-select" id="batch-email-type">
+                        <option value="update">Status Update Request</option>
+                        <option value="gentle">Gentle Reminder</option>
+                        <option value="firm">Firm Follow-Up</option>
+                        <option value="support">Offer Support</option>
+                        <option value="summary">Task Summary</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Additional Context (optional):</label>
+                    <textarea class="form-textarea" id="batch-email-context" rows="3" placeholder="Any additional information you want to include..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('batch-email-modal')">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="generateBatchEmail()">Generate Email with Claude</button>
+                </div>
+
+                <div id="batch-email-result" style="margin-top: 1rem; display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Generated Prompt (copy this to Claude):</label>
+                        <textarea class="form-textarea" id="batch-email-prompt" rows="10" readonly style="font-family: var(--font-mono);"></textarea>
+                        <button class="btn btn-secondary btn-sm" onclick="copyBatchPrompt()" style="margin-top: 0.5rem;">📋 Copy to Clipboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ========================================
         // GOOGLE APPS SCRIPT CLOUD SYNC
@@ -2338,8 +2388,9 @@ Help me prioritize and approach these follow-ups effectively.`;
                 
                 html += `
                     <div class="task-section">
-                        <div class="section-header">
+                        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
                             <h2 class="section-title">👤 ${owner} (${tasks.length} tasks${overdue > 0 ? `, ${overdue} overdue` : ''})</h2>
+                            <button class="btn btn-primary btn-sm" onclick="openBatchEmail('${owner}')">✉️ Email About Tasks</button>
                         </div>
                         ${tasks.map(t => renderTaskItem(t, true)).join('')}
                     </div>
@@ -2653,6 +2704,139 @@ Respond ONLY with valid JSON (no markdown, no backticks):
             renderMyTasks();
             closeModal('edit-delegated-modal');
         });
+
+        function openBatchEmail(ownerName) {
+            const personTasks = delegatedTasks.filter(t => t.owner === ownerName && t.status === 'pending');
+            
+            if (personTasks.length === 0) {
+                alert('No active tasks for this person.');
+                return;
+            }
+
+            // Find team member email
+            const teamMember = teamMembers.find(m => m.name === ownerName);
+            const email = teamMember ? teamMember.email : '';
+            
+            document.getElementById('batch-email-recipient').textContent = `${ownerName}${email ? ` (${email})` : ''}`;
+            document.getElementById('batch-email-context').value = '';
+            document.getElementById('batch-email-result').style.display = 'none';
+            
+            // Populate task checkboxes
+            const taskList = document.getElementById('batch-task-list');
+            let html = '';
+            
+            personTasks.forEach(task => {
+                const dueDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString('en-GB') : 'No due date';
+                const isOverdue = task.dueDate && new Date(task.dueDate) < new Date();
+                
+                html += `
+                    <div style="padding: 0.75rem; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 0.75rem;">
+                        <input type="checkbox" checked data-task-id="${task.id}" class="batch-task-checkbox" style="margin-top: 0.25rem;">
+                        <div style="flex: 1;">
+                            <div style="font-weight: 500;">${task.title}</div>
+                            ${task.description ? `<div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">${task.description}</div>` : ''}
+                            <div style="font-size: 0.875rem; margin-top: 0.25rem; color: ${isOverdue ? 'var(--danger)' : 'var(--text-secondary)'};">
+                                📅 Due: ${dueDate}${isOverdue ? ' (OVERDUE)' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            taskList.innerHTML = html;
+            
+            document.getElementById('batch-email-modal').classList.add('active');
+        }
+
+        function generateBatchEmail() {
+            const checkboxes = document.querySelectorAll('.batch-task-checkbox:checked');
+            const selectedTaskIds = Array.from(checkboxes).map(cb => parseInt(cb.dataset.taskId));
+            
+            if (selectedTaskIds.length === 0) {
+                alert('Please select at least one task to include in the email.');
+                return;
+            }
+            
+            const selectedTasks = delegatedTasks.filter(t => selectedTaskIds.includes(t.id));
+            const recipient = document.getElementById('batch-email-recipient').textContent;
+            const emailType = document.getElementById('batch-email-type').value;
+            const context = document.getElementById('batch-email-context').value;
+            
+            // Build task list for prompt
+            let taskDetails = selectedTasks.map((task, idx) => {
+                const dueDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString('en-GB') : 'No due date set';
+                const isOverdue = task.dueDate && new Date(task.dueDate) < new Date();
+                
+                return `${idx + 1}. ${task.title}
+   - Description: ${task.description || 'None provided'}
+   - Due date: ${dueDate}${isOverdue ? ' (OVERDUE ⚠️)' : ''}
+   - Project: ${task.project || 'General'}`;
+            }).join('\n\n');
+            
+            // Build prompt based on email type
+            let typeInstructions = '';
+            switch(emailType) {
+                case 'update':
+                    typeInstructions = 'Write a professional email requesting a brief status update on these tasks. Keep tone friendly and supportive.';
+                    break;
+                case 'gentle':
+                    typeInstructions = 'Write a gentle reminder email about these tasks. Tone should be friendly, understanding, and supportive. Acknowledge they may be busy.';
+                    break;
+                case 'firm':
+                    typeInstructions = 'Write a firm but professional follow-up email. These tasks need attention soon. Tone should be direct but respectful.';
+                    break;
+                case 'support':
+                    typeInstructions = 'Write an email offering support and checking if they need any help with these tasks. Tone should be caring and collaborative.';
+                    break;
+                case 'summary':
+                    typeInstructions = 'Write an email summarizing these current tasks. Tone should be clear and organized, helping them see what\'s on their plate.';
+                    break;
+            }
+            
+            const prompt = `Write an email to ${recipient} about the following delegated tasks:
+
+${taskDetails}
+
+${context ? `\nAdditional context: ${context}` : ''}
+
+Instructions:
+${typeInstructions}
+
+Format requirements:
+- Professional but warm tone (we work together as colleagues)
+- Include a clear subject line
+- Reference specific tasks by name
+- Keep email concise (under 200 words)
+- End with a clear call to action
+- Sign off as "Tom" (senior leader)
+
+Response format - provide ONLY the email text, no additional commentary:
+Subject: [your subject line]
+
+[email body]
+
+Best regards,
+Tom`;
+            
+            document.getElementById('batch-email-prompt').value = prompt;
+            document.getElementById('batch-email-result').style.display = 'block';
+            
+            // Show copy confirmation
+            showClaudeStatus('Prompt generated! Copy to Claude.ai');
+        }
+
+        function copyBatchPrompt() {
+            const prompt = document.getElementById('batch-email-prompt');
+            prompt.select();
+            document.execCommand('copy');
+            
+            showClaudeStatus('✓ Copied to clipboard!');
+            
+            // Open Claude.ai
+            setTimeout(() => {
+                window.open('https://claude.ai', '_blank');
+            }, 500);
+        }
 
         function checkFollowUps() {
             updateDashboard();

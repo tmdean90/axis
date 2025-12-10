@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axis v4 Secured - Cloud Synced Personal Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial, sans-serif' font-weight='bold'>⊕</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        .badge {
+            background: var(--danger);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .nav-item.active .badge {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Task List */
+        .task-section {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .task-item {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+            background: var(--bg-secondary);
+        }
+
+        .task-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1rem;
+            flex: 1;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid;
+        }
+
+        .tag-urgent {
+            background: #fef2f2;
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .tag-important {
+            background: #fef3c7;
+            border-color: var(--warning);
+            color: #d97706;
+        }
+
+        .tag-project {
+            background: #eff6ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tag-delegated {
+            background: #f0fdf4;
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Subtasks */
+        .subtasks {
+            margin-top: 0.75rem;
+            padding-left: 1rem;
+            border-left: 2px solid var(--border);
+        }
+
+        .subtask-item {
+            padding: 0.5rem;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subtask-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: start;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .message-user .message-avatar {
+            background: var(--primary);
+            color: white;
+        }
+
+        .message-assistant .message-avatar {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .message-content {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .message-user .message-content {
+            background: var(--primary);
+            color: white;
+            margin-left: auto;
+        }
+
+        .message-assistant .message-content {
+            background: var(--bg-tertiary);
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            resize: none;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Claude Helper Button */
+        .claude-helper {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .claude-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .claude-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .claude-status {
+            background: var(--bg-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            font-size: 0.875rem;
+            border: 1px solid var(--border);
+            max-width: 250px;
+            display: none;
+        }
+
+        .claude-status.active {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .prompt-box {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .copy-indicator {
+            background: var(--success);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Team Member Card */
+        .team-member {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .team-member:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .team-role {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .team-stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .workload-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.25rem;
+        }
+
+        .workload-low { background: var(--success); }
+        .workload-medium { background: var(--warning); }
+        .workload-high { background: var(--danger); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .claude-helper {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">⊕</div>
+                <span>Axis</span>
+                <span style="font-size: 0.75rem; opacity: 0.6; margin-left: 0.5rem;">v4 Cloud</span>
+            </div>
+            <div class="header-actions">
+                <div id="sync-status" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary); margin-right: 1rem;">
+                    <span class="pulse">⟳</span> <span id="sync-text">Connecting...</span>
+                </div>
+                <button class="btn btn-primary" onclick="openAddTaskModal()">+ Add Task</button>
+                <button class="btn btn-secondary" onclick="showView('chat')">💬 Chat</button>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-title">Overview</div>
+                    <div class="nav-item active" onclick="showView('dashboard')">
+                        <span>📊 Dashboard</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('my-tasks')">
+                        <span>✓ My Tasks</span>
+                        <span class="badge" id="my-tasks-count">0</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('delegated')">
+                        <span>👥 Delegated Tasks</span>
+                        <span class="badge" id="delegated-count">0</span>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">AI Features</div>
+                    <div class="nav-item" onclick="showView('email-parser')">
+                        <span>📧 Email Parser</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('email-drafter')">
+                        <span>✉️ Email Drafter</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('pa-chat')">
+                        <span>🤖 PA Assistant</span>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Team</div>
+                    <div class="nav-item" onclick="showView('team-directory')">
+                        <span>👤 Team Directory</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('delegation-center')">
+                        <span>📤 Delegation Center</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view">
+                <div class="content-header">
+                    <h1 class="content-title">Dashboard</h1>
+                    <p class="content-subtitle">Your command center for tasks and delegation</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">My Active Tasks</div>
+                        <div class="stat-value" style="color: var(--primary);" id="stat-my-tasks">0</div>
+                        <div class="stat-trend">Tasks you need to complete</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Delegated & Pending</div>
+                        <div class="stat-value" style="color: var(--warning);" id="stat-delegated">0</div>
+                        <div class="stat-trend">Waiting for others</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Need Follow-Up</div>
+                        <div class="stat-value" style="color: var(--danger);" id="stat-followup">0</div>
+                        <div class="stat-trend">Require your attention</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Team Members</div>
+                        <div class="stat-value" style="color: var(--success);" id="stat-team">0</div>
+                        <div class="stat-trend">In your directory</div>
+                    </div>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">⚠️ Needs Attention Today</h2>
+                    </div>
+                    <div id="urgent-tasks">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🎯</div>
+                            <p>Nothing urgent right now. You're on top of things!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Tasks View -->
+            <div id="my-tasks-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">My Tasks</h1>
+                    <p class="content-subtitle">Tasks you need to complete yourself</p>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Active Tasks</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openAddTaskModal()">+ Add Task</button>
+                    </div>
+                    <div id="my-tasks-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">✨</div>
+                            <p>No tasks yet. Add your first task to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delegated Tasks View -->
+            <div id="delegated-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">Delegated Tasks</h1>
+                    <p class="content-subtitle">Tasks you've assigned to your team</p>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Active Delegations</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openDelegateTaskModal()">+ Delegate Task</button>
+                    </div>
+                    <div id="delegated-tasks-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <p>No delegated tasks yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Parser View -->
+            <div id="email-parser-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">📧 Email Parser</h1>
+                    <p class="content-subtitle">Paste emails to extract tasks automatically</p>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Step 1: Paste Your Email</h2>
+                    </div>
+                    <textarea 
+                        id="email-input" 
+                        class="form-textarea" 
+                        rows="10" 
+                        placeholder="Paste your email content here...&#10;&#10;Example:&#10;Hi Team,&#10;Can you please complete the budget review by Friday?&#10;We need the Q3 data by next Wednesday.&#10;Sarah - can you handle the staffing analysis?&#10;&#10;Thanks!"
+                    ></textarea>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="generateEmailPrompt()">🎯 Generate Claude Prompt</button>
+                        <button class="btn btn-success" onclick="openClaudeAI()" style="display: none;" id="open-claude-btn">
+                            🔗 Open Claude.ai
+                        </button>
+                    </div>
+
+                    <div id="email-prompt-output" style="display: none; margin-top: 1.5rem;">
+                        <div class="section-header">
+                            <h2 class="section-title">Step 2: Copy & Paste in Claude</h2>
+                        </div>
+                        <div class="copy-indicator" style="margin-bottom: 1rem;">
+                            ✓ Prompt copied to clipboard! Paste it in Claude.ai
+                        </div>
+                        <div class="prompt-box" id="email-prompt-text"></div>
+                    </div>
+
+                    <div id="email-response-area" style="display: none; margin-top: 1.5rem;">
+                        <div class="section-header">
+                            <h2 class="section-title">Step 3: Paste Claude's Response</h2>
+                        </div>
+                        <textarea 
+                            id="claude-response-input" 
+                            class="form-textarea" 
+                            rows="8" 
+                            placeholder="Paste Claude's JSON response here..."
+                        ></textarea>
+                        <button class="btn btn-primary" onclick="parseClaudeResponse()" style="margin-top: 1rem;">
+                            ✨ Create Tasks from Response
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Drafter View -->
+            <div id="email-drafter-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">✉️ Email Drafter</h1>
+                    <p class="content-subtitle">Let Claude write professional emails for you</p>
+                </div>
+
+                <div class="task-section">
+                    <form id="email-drafter-form">
+                        <div class="form-group">
+                            <label class="form-label">Email Type *</label>
+                            <select class="form-select" id="email-type" required>
+                                <option value="">Select type...</option>
+                                <option value="delegation">Initial Delegation</option>
+                                <option value="gentle-followup">Gentle Follow-Up</option>
+                                <option value="firm-chase">Firm Chase/Urgent</option>
+                                <option value="status-request">Status Update Request</option>
+                                <option value="thank-you">Thank You</option>
+                                <option value="help-request">Request for Help</option>
+                                <option value="deadline-change">Deadline Change Notice</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">To (Name or Email) *</label>
+                            <input type="text" class="form-input" id="email-to" required placeholder="e.g., Sarah Jones">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Subject/Task *</label>
+                            <input type="text" class="form-input" id="email-subject" required placeholder="e.g., Budget Review for Q3">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Key Details</label>
+                            <textarea class="form-textarea" id="email-details" rows="4" placeholder="Any specific information Claude should include...&#10;&#10;e.g., Due date, specific requirements, context, etc."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">🎯 Generate Email Prompt</button>
+                    </form>
+
+                    <div id="email-draft-output" style="display: none; margin-top: 1.5rem;">
+                        <div class="section-header">
+                            <h2 class="section-title">Copy & Paste in Claude.ai</h2>
+                        </div>
+                        <div class="copy-indicator" style="margin-bottom: 1rem;">
+                            ✓ Prompt copied! Paste in Claude.ai, then copy the email back here.
+                        </div>
+                        <div class="prompt-box" id="email-draft-prompt"></div>
+                        
+                        <div style="margin-top: 1.5rem;">
+                            <label class="form-label">Paste Claude's Email Here:</label>
+                            <textarea 
+                                id="drafted-email-input" 
+                                class="form-textarea" 
+                                rows="10" 
+                                placeholder="Paste the email Claude wrote..."
+                            ></textarea>
+                            <button class="btn btn-success" onclick="copyDraftedEmail()" style="margin-top: 1rem;">
+                                📋 Copy Email (Ready to Send!)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PA Chat View -->
+            <div id="pa-chat-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">🤖 Personal Assistant</h1>
+                    <p class="content-subtitle">Plan your day and get AI-powered help</p>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Quick Actions</h2>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <button class="btn btn-primary" onclick="generatePlanningPrompt()">📅 Plan My Day</button>
+                        <button class="btn btn-secondary" onclick="generatePriorityPrompt()">🎯 What's Priority?</button>
+                        <button class="btn btn-secondary" onclick="generateQuickWinPrompt()">⚡ Quick Wins (30 mins)</button>
+                        <button class="btn btn-secondary" onclick="generateFollowUpPrompt()">👥 Who to Follow Up?</button>
+                    </div>
+
+                    <div id="pa-prompt-output" style="display: none;">
+                        <div class="section-header">
+                            <h2 class="section-title">Your Planning Prompt</h2>
+                        </div>
+                        <div class="copy-indicator" style="margin-bottom: 1rem;">
+                            ✓ Copied! Paste in Claude.ai for your personalized plan
+                        </div>
+                        <div class="prompt-box" id="pa-prompt-text"></div>
+                        <button class="btn btn-success" onclick="openClaudeAI()" style="margin-top: 1rem;">
+                            🔗 Open Claude.ai
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="pa-chat-messages">
+                        <div class="message message-assistant">
+                            <div class="message-avatar">A</div>
+                            <div class="message-content">
+                                Hi! I'm your Personal Assistant. I can help you:<br><br>
+                                • Plan your day based on your tasks<br>
+                                • Identify priorities<br>
+                                • Find quick wins when you have a few spare minutes<br>
+                                • Suggest who needs follow-up<br><br>
+                                Click a Quick Action above, or ask me anything!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <textarea 
+                            class="chat-input" 
+                            id="pa-chat-input" 
+                            placeholder="Ask me anything... (e.g., 'I have 45 minutes, what should I work on?')"
+                            rows="3"
+                            onkeydown="handlePAChatKeyPress(event)"
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Directory View -->
+            <div id="team-directory-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">👤 Team Directory</h1>
+                    <p class="content-subtitle">Manage your team and help Claude suggest the right person for each task</p>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Your Team</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openAddTeamMemberModal()">+ Add Team Member</button>
+                    </div>
+                    <div id="team-directory-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <p>No team members yet. Add people you delegate to!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delegation Center View -->
+            <div id="delegation-center-view" class="view" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">📤 Delegation Center</h1>
+                    <p class="content-subtitle">Track all delegated tasks by person</p>
+                </div>
+
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">🔔 Requires Follow-Up</h2>
+                    </div>
+                    <div id="followup-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">✓</div>
+                            <p>All delegated tasks are on track!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="delegation-by-person"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Claude Helper Button -->
+    <div class="claude-helper">
+        <div class="claude-status" id="claude-status"></div>
+        <button class="claude-btn" onclick="openClaudeAI()" title="Open Claude.ai">
+            🧠
+        </button>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="add-task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Task</h2>
+            </div>
+            <form id="add-task-form">
+                <div class="form-group">
+                    <label class="form-label">Task Title *</label>
+                    <input type="text" class="form-input" id="task-title" required placeholder="e.g., Prepare Year 11 assessment data">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="task-description" placeholder="Additional details..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Project/Theme</label>
+                        <input type="text" class="form-input" id="task-project" placeholder="e.g., Curriculum Review">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-input" id="task-due-date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Priority Flags</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="task-urgent">
+                            <span>Urgent</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="task-important">
+                            <span>Important</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Estimated Time (minutes)</label>
+                    <input type="number" class="form-input" id="task-duration" placeholder="e.g., 30">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-task-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="edit-task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Task</h2>
+            </div>
+            <form id="edit-task-form">
+                <input type="hidden" id="edit-task-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Task Title *</label>
+                    <input type="text" class="form-input" id="edit-task-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="edit-task-description"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Project/Theme</label>
+                        <input type="text" class="form-input" id="edit-task-project">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-input" id="edit-task-due-date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Priority Flags</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="edit-task-urgent">
+                            <span>Urgent</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="edit-task-important">
+                            <span>Important</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Estimated Time (minutes)</label>
+                    <input type="number" class="form-input" id="edit-task-duration">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="edit-task-status">
+                        <option value="active">Active</option>
+                        <option value="complete">Complete</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-task-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Delegated Task Modal -->
+    <div id="edit-delegated-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Delegated Task</h2>
+            </div>
+            <form id="edit-delegated-form">
+                <input type="hidden" id="edit-delegated-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Task Title *</label>
+                    <input type="text" class="form-input" id="edit-delegated-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="edit-delegated-description"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Assigned To *</label>
+                        <select class="form-select" id="edit-delegated-owner" required>
+                            <option value="">Select team member...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date *</label>
+                        <input type="date" class="form-input" id="edit-delegated-due-date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Project/Theme</label>
+                    <input type="text" class="form-input" id="edit-delegated-project">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Follow-Up Schedule</label>
+                    <select class="form-select" id="edit-delegated-followup">
+                        <option value="50">At 50% of deadline</option>
+                        <option value="75">At 75% of deadline</option>
+                        <option value="both">At 50% and 75%</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="edit-delegated-status">
+                        <option value="pending">Pending</option>
+                        <option value="complete">Complete</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="edit-convert-to-personal" style="margin-right: 0.5rem;">
+                        Convert to personal task (assign to me)
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-delegated-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delegate Task Modal -->
+    <div id="delegate-task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Delegate Task</h2>
+            </div>
+            <form id="delegate-task-form">
+                <div class="form-group">
+                    <label class="form-label">Task Title *</label>
+                    <input type="text" class="form-input" id="delegate-title" required placeholder="e.g., Complete safeguarding audit">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="delegate-description" placeholder="What needs to be done..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Assign To *</label>
+                        <select class="form-select" id="delegate-owner" required>
+                            <option value="">Select team member...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date *</label>
+                        <input type="date" class="form-input" id="delegate-due-date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Project/Theme</label>
+                    <input type="text" class="form-input" id="delegate-project" placeholder="e.g., Safeguarding">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Follow-Up Schedule</label>
+                    <select class="form-select" id="delegate-followup">
+                        <option value="50">At 50% of deadline</option>
+                        <option value="75">At 75% of deadline</option>
+                        <option value="both" selected>At 50% and 75%</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('delegate-task-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Delegate Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Team Member Modal -->
+    <div id="add-team-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Team Member</h2>
+            </div>
+            <form id="add-team-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Name *</label>
+                        <input type="text" class="form-input" id="team-name" required placeholder="e.g., Sarah Jones">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role *</label>
+                        <input type="text" class="form-input" id="team-role" required placeholder="e.g., Deputy Head of Maths">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="team-email" placeholder="sarah.jones@school.sch.uk">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Strengths/Expertise</label>
+                    <textarea class="form-textarea" id="team-strengths" rows="3" placeholder="e.g., Data analysis, report writing, parent communication"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Current Workload</label>
+                    <select class="form-select" id="team-workload">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-textarea" id="team-notes" rows="3" placeholder="Any other helpful information..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-team-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Team Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // GOOGLE APPS SCRIPT CLOUD SYNC
+        // ========================================
+        
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQNe-_0CgFISyDqNY5iz6yxwEfU_JfgZ2Zt-dxchbjuiWZWPh3ym10_AeLLeKpnRJ1lg/exec';
+        const SECRET_KEY = 'Tom2025A&SKABAxis!112358';
+        
+        // Data storage
+        let tasks = [];
+        let delegatedTasks = [];
+        let teamMembers = [];
+        let completedThisWeek = 0;
+        
+        let isSyncing = false;
+        let lastSyncTime = null;
+        let syncInterval = null;
+        let pendingChanges = false;
+        let isOnline = navigator.onLine;
+
+        // ========================================
+        // CLOUD SYNC FUNCTIONS
+        // ========================================
+
+        async function initializeCloudSync() {
+            updateSyncStatus('checking', 'Connecting...');
+            
+            try {
+                await loadFromCloud();
+                updateSyncStatus('synced', 'Synced');
+                
+                // Auto-sync every 30 seconds
+                syncInterval = setInterval(async () => {
+                    if (isOnline && !isSyncing && !pendingChanges) {
+                        await loadFromCloud();
+                    }
+                }, 30000);
+                
+                // Listen for online/offline
+                window.addEventListener('online', () => {
+                    isOnline = true;
+                    updateSyncStatus('syncing', 'Back online, syncing...');
+                    if (pendingChanges) {
+                        saveToCloud();
+                    } else {
+                        loadFromCloud();
+                    }
+                });
+                
+                window.addEventListener('offline', () => {
+                    isOnline = false;
+                    updateSyncStatus('offline', 'Offline');
+                });
+                
+            } catch (error) {
+                console.error('Cloud sync error:', error);
+                updateSyncStatus('error', 'Sync failed - using local');
+                loadData(); // Fall back to local
+            }
+        }
+
+        async function loadFromCloud() {
+            if (isSyncing) return;
+            
+            isSyncing = true;
+            updateSyncStatus('syncing', 'Loading...');
+            
+            try {
+                const response = await fetch(APPS_SCRIPT_URL + '?action=read&key=' + encodeURIComponent(SECRET_KEY));
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load');
+                }
+                
+                const data = result.data;
+                
+                // Parse tasks
+                if (data.tasks && data.tasks.length > 0) {
+                    tasks = data.tasks.map(row => ({
+                        id: parseInt(row[0]) || Date.now(),
+                        title: row[1] || '',
+                        description: row[2] || '',
+                        project: row[3] || '',
+                        dueDate: row[4] || '',
+                        urgent: row[5] === 'TRUE' || row[5] === true,
+                        important: row[6] === 'TRUE' || row[6] === true,
+                        duration: row[7] || '',
+                        status: row[8] || 'active',
+                        createdAt: row[9] || new Date().toISOString(),
+                        subtasks: row[10] ? (typeof row[10] === 'string' ? JSON.parse(row[10]) : row[10]) : []
+                    }));
+                }
+                
+                // Parse delegated tasks
+                if (data.delegated && data.delegated.length > 0) {
+                    delegatedTasks = data.delegated.map(row => ({
+                        id: parseInt(row[0]) || Date.now(),
+                        title: row[1] || '',
+                        description: row[2] || '',
+                        owner: row[3] || '',
+                        project: row[4] || '',
+                        dueDate: row[5] || '',
+                        followUpSchedule: row[6] || 'both',
+                        status: row[7] || 'pending',
+                        createdAt: row[8] || new Date().toISOString(),
+                        lastFollowUp: row[9] || null,
+                        priority: row[10] || 'normal',
+                        notes: row[11] || ''
+                    }));
+                }
+                
+                // Parse team members
+                if (data.team && data.team.length > 0) {
+                    teamMembers = data.team.map(row => ({
+                        id: parseInt(row[0]) || Date.now(),
+                        name: row[1] || '',
+                        role: row[2] || '',
+                        email: row[3] || '',
+                        strengths: row[4] || '',
+                        workload: row[5] || 'medium',
+                        notes: row[6] || '',
+                        createdAt: row[7] || new Date().toISOString()
+                    }));
+                }
+                
+                // Cache locally
+                localStorage.setItem('axisTasks', JSON.stringify(tasks));
+                localStorage.setItem('axisDelegatedTasks', JSON.stringify(delegatedTasks));
+                localStorage.setItem('axisTeamMembers', JSON.stringify(teamMembers));
+                
+                lastSyncTime = new Date();
+                updateSyncStatus('synced', 'Synced ' + formatTimeAgo(lastSyncTime));
+                
+                // Update dashboard after loading
+                updateDashboard();
+                
+            } catch (error) {
+                console.error('Load from cloud error:', error);
+                updateSyncStatus('error', 'Load failed');
+                loadData(); // Fall back to local
+                throw error;
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        async function saveToCloud() {
+            if (!isOnline) {
+                pendingChanges = true;
+                updateSyncStatus('offline', 'Offline - will sync');
+                saveData(); // Save locally
+                return;
+            }
+            
+            if (isSyncing) {
+                pendingChanges = true;
+                return;
+            }
+            
+            isSyncing = true;
+            updateSyncStatus('syncing', 'Saving...');
+            
+            try {
+                // Prepare task rows
+                const taskRows = tasks.map(t => [
+                    t.id,
+                    t.title,
+                    t.description || '',
+                    t.project || '',
+                    t.dueDate || '',
+                    t.urgent ? 'TRUE' : 'FALSE',
+                    t.important ? 'TRUE' : 'FALSE',
+                    t.duration || '',
+                    t.status,
+                    t.createdAt,
+                    JSON.stringify(t.subtasks || [])
+                ]);
+                
+                // Prepare delegated rows
+                const delegatedRows = delegatedTasks.map(t => [
+                    t.id,
+                    t.title,
+                    t.description || '',
+                    t.owner,
+                    t.project || '',
+                    t.dueDate || '',
+                    t.followUpSchedule,
+                    t.status,
+                    t.createdAt,
+                    t.lastFollowUp || '',
+                    t.priority || 'normal',
+                    t.notes || ''
+                ]);
+                
+                // Prepare team rows
+                const teamRows = teamMembers.map(m => [
+                    m.id,
+                    m.name,
+                    m.role,
+                    m.email || '',
+                    m.strengths || '',
+                    m.workload,
+                    m.notes || '',
+                    m.createdAt || new Date().toISOString()
+                ]);
+                
+                // Save each type
+                await Promise.all([
+                    saveDataToCloud('tasks', taskRows),
+                    saveDataToCloud('delegated', delegatedRows),
+                    saveDataToCloud('team', teamRows)
+                ]);
+                
+                // Cache locally
+                localStorage.setItem('axisTasks', JSON.stringify(tasks));
+                localStorage.setItem('axisDelegatedTasks', JSON.stringify(delegatedTasks));
+                localStorage.setItem('axisTeamMembers', JSON.stringify(teamMembers));
+                
+                lastSyncTime = new Date();
+                pendingChanges = false;
+                updateSyncStatus('synced', 'Synced ' + formatTimeAgo(lastSyncTime));
+                
+                // Update dashboard and lists after saving
+                updateDashboard();
+                renderMyTasks();
+                renderDelegatedTasks();
+                renderTeamDirectory();
+                
+            } catch (error) {
+                console.error('Save to cloud error:', error);
+                updateSyncStatus('error', 'Save failed');
+                saveData(); // Save locally as backup
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        async function saveDataToCloud(dataType, data) {
+            const formData = new URLSearchParams();
+            formData.append('action', 'write');
+            formData.append('dataType', dataType);
+            formData.append('data', JSON.stringify(data));
+            formData.append('key', SECRET_KEY);
+            
+            const response = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (!result.success) {
+                throw new Error(result.error || 'Failed to save');
+            }
+            
+            return result;
+        }
+
+        function updateSyncStatus(state, text) {
+            const statusEl = document.getElementById('sync-status');
+            const textEl = document.getElementById('sync-text');
+            
+            if (!statusEl || !textEl) return;
+            
+            textEl.textContent = text;
+            
+            const icon = statusEl.querySelector('span:first-child');
+            
+            switch(state) {
+                case 'synced':
+                    icon.textContent = '✓';
+                    icon.className = '';
+                    statusEl.style.color = 'var(--success)';
+                    break;
+                case 'syncing':
+                    icon.textContent = '⟳';
+                    icon.className = 'pulse';
+                    statusEl.style.color = 'var(--primary)';
+                    break;
+                case 'offline':
+                    icon.textContent = '📡';
+                    icon.className = '';
+                    statusEl.style.color = 'var(--warning)';
+                    break;
+                case 'error':
+                    icon.textContent = '⚠️';
+                    icon.className = '';
+                    statusEl.style.color = 'var(--danger)';
+                    break;
+                case 'checking':
+                    icon.textContent = '⟳';
+                    icon.className = 'pulse';
+                    statusEl.style.color = 'var(--text-secondary)';
+                    break;
+            }
+        }
+
+        function formatTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return 'just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+            return Math.floor(seconds / 86400) + 'd ago';
+        }
+
+        // Modified save/load functions
+        function saveData() {
+            localStorage.setItem('axisTasks', JSON.stringify(tasks));
+            localStorage.setItem('axisDelegatedTasks', JSON.stringify(delegatedTasks));
+            localStorage.setItem('axisTeamMembers', JSON.stringify(teamMembers));
+            localStorage.setItem('axisCompletedWeek', completedThisWeek);
+            
+            // Trigger cloud sync
+            if (isOnline && !isSyncing) {
+                pendingChanges = true;
+                setTimeout(() => saveToCloud(), 1000); // Debounce
+            }
+        }
+
+        function loadData() {
+            const savedTasks = localStorage.getItem('axisTasks');
+            const savedDelegated = localStorage.getItem('axisDelegatedTasks');
+            const savedTeam = localStorage.getItem('axisTeamMembers');
+            const savedCompleted = localStorage.getItem('axisCompletedWeek');
+            
+            if (savedTasks) tasks = JSON.parse(savedTasks);
+            if (savedDelegated) delegatedTasks = JSON.parse(savedDelegated);
+            if (savedTeam) teamMembers = JSON.parse(savedTeam);
+            if (savedCompleted) completedThisWeek = parseInt(savedCompleted);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCloudSync();
+            updateDashboard();
+            populateTeamDropdown();
+            setInterval(checkFollowUps, 60000);
+        });
+
+        // View management
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+            document.getElementById(viewName + '-view').style.display = 'block';
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item')?.classList.add('active');
+            
+            if (viewName === 'my-tasks') renderMyTasks();
+            if (viewName === 'delegated') renderDelegatedTasks();
+            if (viewName === 'delegation-center') {
+                renderFollowUpList();
+                renderDelegationByPerson();
+            }
+            if (viewName === 'team-directory') renderTeamDirectory();
+        }
+
+        // Modal management
+        function openAddTaskModal() {
+            document.getElementById('add-task-modal').classList.add('active');
+        }
+
+        function openDelegateTaskModal() {
+            populateTeamDropdown();
+            document.getElementById('delegate-task-modal').classList.add('active');
+        }
+
+        function openAddTeamMemberModal() {
+            document.getElementById('add-team-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Claude Helper
+        function openClaudeAI() {
+            window.open('https://claude.ai/new', '_blank');
+            showClaudeStatus('Claude.ai opened in new tab!');
+        }
+
+        function showClaudeStatus(message) {
+            const status = document.getElementById('claude-status');
+            status.textContent = message;
+            status.classList.add('active');
+            setTimeout(() => status.classList.remove('active'), 5000);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showClaudeStatus('✓ Copied to clipboard!');
+            });
+        }
+
+        // Email Parser
+        function generateEmailPrompt() {
+            const emailContent = document.getElementById('email-input').value.trim();
+            if (!emailContent) {
+                alert('Please paste an email first!');
+                return;
+            }
+
+            const prompt = `Extract tasks from this email and respond ONLY with valid JSON in this exact format (no markdown, no backticks, just JSON):
+
+{
+  "tasks": [
+    {
+      "title": "task name",
+      "description": "details",
+      "owner": "person's name or 'me' if for the sender",
+      "dueDate": "YYYY-MM-DD or null",
+      "priority": "urgent/important/normal"
+    }
+  ]
+}
+
+Email:
+${emailContent}`;
+
+            document.getElementById('email-prompt-text').textContent = prompt;
+            document.getElementById('email-prompt-output').style.display = 'block';
+            document.getElementById('email-response-area').style.display = 'block';
+            document.getElementById('open-claude-btn').style.display = 'block';
+            
+            copyToClipboard(prompt);
+        }
+
+        function parseClaudeResponse() {
+            const response = document.getElementById('claude-response-input').value.trim();
+            if (!response) {
+                alert('Please paste Claude\'s response first!');
+                return;
+            }
+
+            try {
+                // Try to extract JSON if wrapped in markdown
+                let jsonText = response;
+                if (response.includes('```')) {
+                    jsonText = response.replace(/```json\n?/g, '').replace(/```/g, '').trim();
+                }
+
+                const data = JSON.parse(jsonText);
+                
+                if (!data.tasks || !Array.isArray(data.tasks)) {
+                    throw new Error('Invalid format');
+                }
+
+                let created = 0;
+                data.tasks.forEach(taskData => {
+                    if (taskData.owner && taskData.owner.toLowerCase() !== 'me') {
+                        // Create delegated task
+                        delegatedTasks.push({
+                            id: Date.now() + created,
+                            title: taskData.title,
+                            description: taskData.description || '',
+                            owner: taskData.owner,
+                            dueDate: taskData.dueDate,
+                            priority: taskData.priority,
+                            status: 'pending',
+                            createdAt: new Date().toISOString(),
+                            lastFollowUp: null,
+                            followUpSchedule: 'both'
+                        });
+                    } else {
+                        // Create personal task
+                        tasks.push({
+                            id: Date.now() + created,
+                            title: taskData.title,
+                            description: taskData.description || '',
+                            dueDate: taskData.dueDate,
+                            urgent: taskData.priority === 'urgent',
+                            important: taskData.priority === 'important',
+                            status: 'active',
+                            createdAt: new Date().toISOString(),
+                            subtasks: []
+                        });
+                    }
+                    created++;
+                });
+
+                saveData();
+                updateDashboard();
+                
+                alert(`✓ Created ${created} tasks from the email!`);
+                document.getElementById('email-input').value = '';
+                document.getElementById('claude-response-input').value = '';
+                document.getElementById('email-prompt-output').style.display = 'none';
+                document.getElementById('email-response-area').style.display = 'none';
+            } catch (error) {
+                alert('Could not parse response. Make sure you pasted the JSON exactly as Claude provided it.');
+                console.error(error);
+            }
+        }
+
+        // Email Drafter
+        document.getElementById('email-drafter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('email-type').value;
+            const to = document.getElementById('email-to').value;
+            const subject = document.getElementById('email-subject').value;
+            const details = document.getElementById('email-details').value;
+
+            const typeDescriptions = {
+                'delegation': 'an initial delegation email',
+                'gentle-followup': 'a gentle follow-up email',
+                'firm-chase': 'a firm but professional urgent reminder',
+                'status-request': 'a status update request',
+                'thank-you': 'a thank you email',
+                'help-request': 'a request for help',
+                'deadline-change': 'a deadline change notice'
+            };
+
+            const prompt = `Write ${typeDescriptions[type]} with these details:
+
+To: ${to}
+Subject/Task: ${subject}
+${details ? 'Additional Details:\n' + details : ''}
+
+Please write a professional, clear email that is appropriate for a senior leader in a UK school. Keep it concise but friendly. Include a clear subject line.
+
+Format your response as:
+Subject: [subject line]
+
+[email body]`;
+
+            document.getElementById('email-draft-prompt').textContent = prompt;
+            document.getElementById('email-draft-output').style.display = 'block';
+            
+            copyToClipboard(prompt);
+        });
+
+        function copyDraftedEmail() {
+            const draftedEmail = document.getElementById('drafted-email-input').value.trim();
+            if (!draftedEmail) {
+                alert('Please paste the email Claude wrote first!');
+                return;
+            }
+
+            copyToClipboard(draftedEmail);
+            alert('✓ Email copied! You can now paste it into Gmail.');
+        }
+
+        // PA Chat
+        function generatePlanningPrompt() {
+            const myTasks = tasks.filter(t => t.status === 'active');
+            const delegatedPending = delegatedTasks.filter(t => t.status === 'pending');
+            const needsFollowUp = delegatedTasks.filter(t => shouldFollowUp(t));
+
+            const prompt = `Help me plan my day as a senior leader in a school. Here's my current situation:
+
+MY TASKS (${myTasks.length}):
+${myTasks.map((t, i) => `${i+1}. ${t.title}${t.urgent ? ' [URGENT]' : ''}${t.important ? ' [IMPORTANT]' : ''}${t.dueDate ? ' (Due: ' + t.dueDate + ')' : ''}`).join('\n')}
+
+DELEGATED & WAITING (${delegatedPending.length}):
+${delegatedPending.map((t, i) => `${i+1}. ${t.title} → ${t.owner}${t.dueDate ? ' (Due: ' + t.dueDate + ')' : ''}`).join('\n')}
+
+NEED FOLLOW-UP (${needsFollowUp.length}):
+${needsFollowUp.map((t, i) => `${i+1}. ${t.title} → ${t.owner}`).join('\n')}
+
+I want to leave work by 4pm today to spend time with my family. I currently have a few moments to work on something. 
+
+Please suggest:
+1. What should I prioritize right now?
+2. What can I realistically achieve today?
+3. Who should I follow up with?
+4. What can wait until tomorrow?`;
+
+            document.getElementById('pa-prompt-text').textContent = prompt;
+            document.getElementById('pa-prompt-output').style.display = 'block';
+            
+            copyToClipboard(prompt);
+            addPAMessage('assistant', 'I\'ve generated your planning prompt. Paste it in Claude.ai and I\'ll help you plan your day!');
+        }
+
+        function generatePriorityPrompt() {
+            const myTasks = tasks.filter(t => t.status === 'active');
+            
+            const prompt = `Given these tasks, what should I prioritize RIGHT NOW?
+
+${myTasks.map((t, i) => `${i+1}. ${t.title}${t.urgent ? ' [URGENT]' : ''}${t.important ? ' [IMPORTANT]' : ''}${t.dueDate ? ' (Due: ' + t.dueDate + ')' : ''}${t.duration ? ` (Est: ${t.duration} mins)` : ''}`).join('\n')}
+
+Consider:
+- Urgent vs important
+- Deadlines
+- Time required
+- Impact
+
+Give me your top 3 priorities and why.`;
+
+            document.getElementById('pa-prompt-text').textContent = prompt;
+            document.getElementById('pa-prompt-output').style.display = 'block';
+            
+            copyToClipboard(prompt);
+        }
+
+        function generateQuickWinPrompt() {
+            const myTasks = tasks.filter(t => t.status === 'active');
+            
+            const prompt = `I have 30 minutes free right now. Which of these tasks should I tackle?
+
+${myTasks.map((t, i) => `${i+1}. ${t.title}${t.duration ? ` (Est: ${t.duration} mins)` : ''}`).join('\n')}
+
+Suggest either:
+1. One task I can complete in 30 mins, OR
+2. A meaningful chunk of a bigger task I can make progress on
+
+Give me the quick win!`;
+
+            document.getElementById('pa-prompt-text').textContent = prompt;
+            document.getElementById('pa-prompt-output').style.display = 'block';
+            
+            copyToClipboard(prompt);
+        }
+
+        function generateFollowUpPrompt() {
+            const needsFollowUp = delegatedTasks.filter(t => shouldFollowUp(t));
+            
+            const prompt = `These delegated tasks need follow-up:
+
+${needsFollowUp.map((t, i) => {
+    const daysSince = Math.floor((Date.now() - new Date(t.createdAt)) / (1000 * 60 * 60 * 24));
+    const daysUntil = Math.ceil((new Date(t.dueDate) - Date.now()) / (1000 * 60 * 60 * 24));
+    return `${i+1}. ${t.title} → ${t.owner} (Delegated ${daysSince} days ago, due in ${daysUntil} days)`;
+}).join('\n')}
+
+For each person:
+1. Should I send an email or have a conversation?
+2. What's the best approach (supportive, urgent, checking in)?
+3. Draft a suggested opening line
+
+Help me prioritize and approach these follow-ups effectively.`;
+
+            document.getElementById('pa-prompt-text').textContent = prompt;
+            document.getElementById('pa-prompt-output').style.display = 'block';
+            
+            copyToClipboard(prompt);
+        }
+
+        function handlePAChatKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendPAMessage();
+            }
+        }
+
+        function sendPAMessage() {
+            const input = document.getElementById('pa-chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addPAMessage('user', message);
+            input.value = '';
+            
+            // Simple response system
+            setTimeout(() => {
+                addPAMessage('assistant', 'To get a detailed response, click one of the Quick Actions above or ask me to generate a prompt you can use in Claude.ai!');
+            }, 500);
+        }
+
+        function addPAMessage(type, content) {
+            const container = document.getElementById('pa-chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = type === 'user' ? 'You' : 'A';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentDiv);
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Team Management
+        document.getElementById('add-team-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const member = {
+                id: Date.now(),
+                name: document.getElementById('team-name').value,
+                role: document.getElementById('team-role').value,
+                email: document.getElementById('team-email').value,
+                strengths: document.getElementById('team-strengths').value,
+                workload: document.getElementById('team-workload').value,
+                notes: document.getElementById('team-notes').value
+            };
+            
+            teamMembers.push(member);
+            saveData();
+            updateDashboard();
+            populateTeamDropdown();
+            renderTeamDirectory();
+            closeModal('add-team-modal');
+            this.reset();
+        });
+
+        function renderTeamDirectory() {
+            const container = document.getElementById('team-directory-list');
+            
+            if (teamMembers.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>No team members yet. Add people you delegate to!</p></div>';
+                return;
+            }
+
+            let html = '';
+            teamMembers.forEach(member => {
+                const taskCount = delegatedTasks.filter(t => t.owner === member.name && t.status === 'pending').length;
+                
+                html += `
+                    <div class="team-member">
+                        <div class="team-header">
+                            <div>
+                                <div class="team-name">${member.name}</div>
+                                <div class="team-role">${member.role}</div>
+                            </div>
+                        </div>
+                        ${member.email ? `<div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">📧 ${member.email}</div>` : ''}
+                        ${member.strengths ? `<div style="font-size: 0.875rem; margin-top: 0.5rem;"><strong>Strengths:</strong> ${member.strengths}</div>` : ''}
+                        <div class="team-stats">
+                            <div>
+                                <span class="workload-indicator workload-${member.workload}"></span>
+                                ${member.workload.charAt(0).toUpperCase() + member.workload.slice(1)} workload
+                            </div>
+                            <div>📋 ${taskCount} active tasks</div>
+                        </div>
+                        ${member.notes ? `<div style="font-size: 0.875rem; margin-top: 0.5rem; padding: 0.5rem; background: var(--bg-tertiary); border-radius: 4px;">${member.notes}</div>` : ''}
+                        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+                            <button class="btn btn-secondary btn-sm" onclick="editTeamMember(${member.id})">✏️ Edit</button>
+                            <button class="btn btn-secondary btn-sm" onclick="deleteTeamMember(${member.id})">🗑️ Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function populateTeamDropdown() {
+            const select = document.getElementById('delegate-owner');
+            select.innerHTML = '<option value="">Select team member...</option>';
+            
+            teamMembers.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.name;
+                option.textContent = `${member.name} - ${member.role}`;
+                select.appendChild(option);
+            });
+            
+            const customOption = document.createElement('option');
+            customOption.value = 'custom';
+            customOption.textContent = '+ Add new person...';
+            select.appendChild(customOption);
+        }
+
+        function deleteTeamMember(id) {
+            if (confirm('Remove this team member?')) {
+                teamMembers = teamMembers.filter(m => m.id !== id);
+                saveData();
+                updateDashboard();
+                populateTeamDropdown();
+                renderTeamDirectory();
+            }
+        }
+
+        // Task Management (continuing from previous code...)
+        document.getElementById('add-task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const task = {
+                id: Date.now(),
+                title: document.getElementById('task-title').value,
+                description: document.getElementById('task-description').value,
+                project: document.getElementById('task-project').value,
+                dueDate: document.getElementById('task-due-date').value,
+                urgent: document.getElementById('task-urgent').checked,
+                important: document.getElementById('task-important').checked,
+                duration: document.getElementById('task-duration').value,
+                status: 'active',
+                createdAt: new Date().toISOString(),
+                subtasks: []
+            };
+            
+            tasks.push(task);
+            saveData();
+            updateDashboard();
+            closeModal('add-task-modal');
+            this.reset();
+        });
+
+        document.getElementById('delegate-task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let owner = document.getElementById('delegate-owner').value;
+            
+            if (owner === 'custom') {
+                owner = prompt('Enter person\'s name:');
+                if (!owner) return;
+            }
+
+            const task = {
+                id: Date.now(),
+                title: document.getElementById('delegate-title').value,
+                description: document.getElementById('delegate-description').value,
+                owner: owner,
+                project: document.getElementById('delegate-project').value,
+                dueDate: document.getElementById('delegate-due-date').value,
+                followUpSchedule: document.getElementById('delegate-followup').value,
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+                lastFollowUp: null
+            };
+            
+            const originalTaskId = this.dataset.originalTaskId;
+            if (originalTaskId) {
+                tasks = tasks.filter(t => t.id !== parseInt(originalTaskId));
+                delete this.dataset.originalTaskId;
+            }
+            
+            delegatedTasks.push(task);
+            saveData();
+            updateDashboard();
+            closeModal('delegate-task-modal');
+            this.reset();
+            
+            alert(`✓ Task delegated to ${owner}. Use the Email Drafter to send them a message!`);
+        });
+
+        function updateDashboard() {
+            document.getElementById('stat-my-tasks').textContent = tasks.filter(t => t.status === 'active').length;
+            document.getElementById('stat-delegated').textContent = delegatedTasks.filter(t => t.status === 'pending').length;
+            document.getElementById('stat-followup').textContent = delegatedTasks.filter(t => shouldFollowUp(t)).length;
+            document.getElementById('stat-team').textContent = teamMembers.length;
+            
+            document.getElementById('my-tasks-count').textContent = tasks.filter(t => t.status === 'active').length;
+            document.getElementById('delegated-count').textContent = delegatedTasks.filter(t => t.status === 'pending').length;
+            
+            renderUrgentTasks();
+        }
+
+        function renderUrgentTasks() {
+            const container = document.getElementById('urgent-tasks');
+            const urgent = tasks.filter(t => (t.urgent || t.important) && t.status === 'active');
+            const followUps = delegatedTasks.filter(t => shouldFollowUp(t));
+            
+            if (urgent.length === 0 && followUps.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎯</div><p>Nothing urgent right now. You\'re on top of things!</p></div>';
+                return;
+            }
+            
+            let html = '';
+            urgent.forEach(task => html += renderTaskItem(task, false));
+            followUps.forEach(task => html += renderTaskItem(task, true, true));
+            
+            container.innerHTML = html;
+        }
+
+        function renderMyTasks() {
+            const container = document.getElementById('my-tasks-list');
+            const activeTasks = tasks.filter(t => t.status === 'active');
+            
+            if (activeTasks.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✨</div><p>No tasks yet. Add your first task to get started!</p></div>';
+                return;
+            }
+            
+            container.innerHTML = activeTasks.map(t => renderTaskItem(t, false)).join('');
+        }
+
+        function renderDelegatedTasks() {
+            const container = document.getElementById('delegated-tasks-list');
+            const active = delegatedTasks.filter(t => t.status === 'pending');
+            
+            if (active.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>No delegated tasks yet.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = active.map(t => renderTaskItem(t, true)).join('');
+        }
+
+        function renderFollowUpList() {
+            const container = document.getElementById('followup-list');
+            const needsFollowUp = delegatedTasks.filter(t => shouldFollowUp(t));
+            
+            if (needsFollowUp.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✓</div><p>All delegated tasks are on track!</p></div>';
+                return;
+            }
+            
+            container.innerHTML = needsFollowUp.map(t => renderTaskItem(t, true, true)).join('');
+        }
+
+        function renderDelegationByPerson() {
+            const container = document.getElementById('delegation-by-person');
+            
+            const grouped = {};
+            delegatedTasks.filter(t => t.status === 'pending').forEach(task => {
+                if (!grouped[task.owner]) grouped[task.owner] = [];
+                grouped[task.owner].push(task);
+            });
+
+            let html = '';
+            Object.keys(grouped).forEach(owner => {
+                const tasks = grouped[owner];
+                const overdue = tasks.filter(t => t.dueDate && new Date(t.dueDate) < new Date()).length;
+                
+                html += `
+                    <div class="task-section">
+                        <div class="section-header">
+                            <h2 class="section-title">👤 ${owner} (${tasks.length} tasks${overdue > 0 ? `, ${overdue} overdue` : ''})</h2>
+                        </div>
+                        ${tasks.map(t => renderTaskItem(t, true)).join('')}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html || '<div class="empty-state"><p>No grouped delegations</p></div>';
+        }
+
+        function renderTaskItem(task, isDelegated, showFollowUpActions = false) {
+            const dueDate = task.dueDate ? new Date(task.dueDate) : null;
+            const isOverdue = dueDate && dueDate < new Date();
+            
+            let html = `<div class="task-item">
+                <div class="task-header">
+                    <div class="task-title">${task.title}</div>
+                </div>
+                <div class="task-meta">`;
+            
+            if (task.urgent) html += '<span class="tag tag-urgent">Urgent</span>';
+            if (task.important) html += '<span class="tag tag-important">Important</span>';
+            if (task.project) html += `<span class="tag tag-project">${task.project}</span>`;
+            if (isDelegated) html += `<span class="tag tag-delegated">${task.owner}</span>`;
+            if (dueDate) {
+                const dateStr = dueDate.toLocaleDateString('en-GB');
+                html += `<span class="tag" style="border-color: ${isOverdue ? 'var(--danger)' : 'var(--secondary)'}; color: ${isOverdue ? 'var(--danger)' : 'inherit'}">Due: ${dateStr}</span>`;
+            }
+            
+            html += '</div>';
+            
+            if (task.description) {
+                html += `<div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">${task.description}</div>`;
+            }
+
+            if (task.subtasks && task.subtasks.length > 0) {
+                html += '<div class="subtasks">';
+                task.subtasks.forEach((sub, idx) => {
+                    html += `<div class="subtask-item">
+                        <input type="checkbox" class="subtask-checkbox" ${sub.completed ? 'checked' : ''} 
+                               onchange="toggleSubtask(${task.id}, ${idx})">
+                        <span style="${sub.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${sub.title}</span>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            html += '<div class="task-actions">';
+            
+            if (showFollowUpActions) {
+                html += `
+                    <button class="btn btn-primary btn-sm" onclick="showFollowUpHelper(${task.id})">📧 Draft Follow-Up</button>
+                `;
+            } else if (isDelegated) {
+                html += `
+                    <button class="btn btn-secondary btn-sm" onclick="editDelegatedTask(${task.id})">✏️ Edit</button>
+                    <button class="btn btn-secondary btn-sm" onclick="markComplete(${task.id}, true)">✓ Mark Complete</button>
+                `;
+            } else {
+                html += `
+                    <button class="btn btn-secondary btn-sm" onclick="editTask(${task.id})">✏️ Edit</button>
+                    <button class="btn btn-secondary btn-sm" onclick="convertToDelegated(${task.id})">👥 Delegate</button>
+                    <button class="btn btn-secondary btn-sm" onclick="breakDownTask(${task.id})">📋 Break Down</button>
+                    <button class="btn btn-secondary btn-sm" onclick="markComplete(${task.id}, false)">✓ Complete</button>
+                `;
+            }
+            
+            html += '</div></div>';
+            
+            return html;
+        }
+
+        function convertToDelegated(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            document.getElementById('delegate-title').value = task.title;
+            document.getElementById('delegate-description').value = task.description || '';
+            document.getElementById('delegate-project').value = task.project || '';
+            if (task.dueDate) {
+                document.getElementById('delegate-due-date').value = task.dueDate;
+            }
+            
+            document.getElementById('delegate-task-form').dataset.originalTaskId = taskId;
+            openDelegateTaskModal();
+        }
+
+        function breakDownTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const prompt = `Break down this task into small, actionable subtasks (5-30 minutes each):
+
+Task: ${task.title}
+${task.description ? 'Description: ' + task.description : ''}
+
+Respond ONLY with valid JSON (no markdown, no backticks):
+
+{
+  "subtasks": [
+    {
+      "title": "subtask name",
+      "estimatedMinutes": 15
+    }
+  ]
+}`;
+
+            if (confirm('This will open Claude.ai to break down your task. Copy the prompt that appears, paste it in Claude, then paste Claude\'s response back here. Continue?')) {
+                copyToClipboard(prompt);
+                window.open('https://claude.ai/new', '_blank');
+                
+                const response = prompt('Paste Claude\'s JSON response here:');
+                if (response) {
+                    try {
+                        let jsonText = response;
+                        if (response.includes('```')) {
+                            jsonText = response.replace(/```json\n?/g, '').replace(/```/g, '').trim();
+                        }
+                        const data = JSON.parse(jsonText);
+                        
+                        if (data.subtasks && Array.isArray(data.subtasks)) {
+                            task.subtasks = data.subtasks.map(s => ({
+                                title: s.title,
+                                estimatedMinutes: s.estimatedMinutes,
+                                completed: false
+                            }));
+                            saveData();
+                            updateDashboard();
+                            renderMyTasks();
+                            alert(`✓ Created ${data.subtasks.length} subtasks!`);
+                        }
+                    } catch (error) {
+                        alert('Could not parse response. Please try again.');
+                    }
+                }
+            }
+        }
+
+        function toggleSubtask(taskId, subtaskIdx) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task && task.subtasks[subtaskIdx]) {
+                task.subtasks[subtaskIdx].completed = !task.subtasks[subtaskIdx].completed;
+                saveData();
+            }
+        }
+
+        function showFollowUpHelper(taskId) {
+            showView('email-drafter');
+            document.getElementById('email-type').value = 'gentle-followup';
+            
+            const task = delegatedTasks.find(t => t.id === taskId);
+            if (task) {
+                document.getElementById('email-to').value = task.owner;
+                document.getElementById('email-subject').value = task.title;
+                
+                const daysUntil = Math.ceil((new Date(task.dueDate) - Date.now()) / (1000 * 60 * 60 * 24));
+                document.getElementById('email-details').value = `Task is due in ${daysUntil} days. Checking in on progress.`;
+            }
+        }
+
+        function markComplete(taskId, isDelegated) {
+            if (isDelegated) {
+                const task = delegatedTasks.find(t => t.id === taskId);
+                if (task) {
+                    task.status = 'complete';
+                    completedThisWeek++;
+                }
+            } else {
+                const task = tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.status = 'complete';
+                    completedThisWeek++;
+                }
+            }
+            saveData();
+            updateDashboard();
+        }
+
+        function shouldFollowUp(task) {
+            if (task.status !== 'pending' || !task.dueDate) return false;
+            
+            const dueDate = new Date(task.dueDate);
+            const now = new Date();
+            const totalDuration = dueDate - new Date(task.createdAt);
+            const elapsed = now - new Date(task.createdAt);
+            const percentComplete = (elapsed / totalDuration) * 100;
+            
+            if (task.followUpSchedule === 'both') {
+                return (percentComplete >= 50 && !task.lastFollowUp) || (percentComplete >= 75 && task.lastFollowUp);
+            } else if (task.followUpSchedule === '50') {
+                return percentComplete >= 50 && !task.lastFollowUp;
+            } else if (task.followUpSchedule === '75') {
+                return percentComplete >= 75 && !task.lastFollowUp;
+            }
+            
+            return false;
+        }
+
+        function editTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            document.getElementById('edit-task-id').value = task.id;
+            document.getElementById('edit-task-title').value = task.title;
+            document.getElementById('edit-task-description').value = task.description || '';
+            document.getElementById('edit-task-project').value = task.project || '';
+            document.getElementById('edit-task-due-date').value = task.dueDate || '';
+            document.getElementById('edit-task-urgent').checked = task.urgent || false;
+            document.getElementById('edit-task-important').checked = task.important || false;
+            document.getElementById('edit-task-duration').value = task.duration || '';
+            document.getElementById('edit-task-status').value = task.status;
+            
+            document.getElementById('edit-task-modal').classList.add('active');
+        }
+
+        document.getElementById('edit-task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const taskId = parseInt(document.getElementById('edit-task-id').value);
+            const task = tasks.find(t => t.id === taskId);
+            
+            if (task) {
+                task.title = document.getElementById('edit-task-title').value;
+                task.description = document.getElementById('edit-task-description').value;
+                task.project = document.getElementById('edit-task-project').value;
+                task.dueDate = document.getElementById('edit-task-due-date').value;
+                task.urgent = document.getElementById('edit-task-urgent').checked;
+                task.important = document.getElementById('edit-task-important').checked;
+                task.duration = document.getElementById('edit-task-duration').value;
+                task.status = document.getElementById('edit-task-status').value;
+                
+                saveData();
+                updateDashboard();
+                renderMyTasks();
+                closeModal('edit-task-modal');
+            }
+        });
+
+        function editDelegatedTask(taskId) {
+            const task = delegatedTasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            populateTeamDropdown();
+            const select = document.getElementById('edit-delegated-owner');
+            select.innerHTML = '<option value="">Select team member...</option>';
+            teamMembers.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.name;
+                option.textContent = `${member.name} - ${member.role}`;
+                if (member.name === task.owner) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+            
+            document.getElementById('edit-delegated-id').value = task.id;
+            document.getElementById('edit-delegated-title').value = task.title;
+            document.getElementById('edit-delegated-description').value = task.description || '';
+            document.getElementById('edit-delegated-due-date').value = task.dueDate || '';
+            document.getElementById('edit-delegated-project').value = task.project || '';
+            document.getElementById('edit-delegated-followup').value = task.followUpSchedule;
+            document.getElementById('edit-delegated-status').value = task.status;
+            document.getElementById('edit-convert-to-personal').checked = false;
+            
+            document.getElementById('edit-delegated-modal').classList.add('active');
+        }
+
+        document.getElementById('edit-delegated-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const taskId = parseInt(document.getElementById('edit-delegated-id').value);
+            const convertToPersonal = document.getElementById('edit-convert-to-personal').checked;
+            
+            if (convertToPersonal) {
+                // Convert to personal task
+                const delegatedTask = delegatedTasks.find(t => t.id === taskId);
+                if (delegatedTask) {
+                    const newTask = {
+                        id: Date.now(),
+                        title: document.getElementById('edit-delegated-title').value,
+                        description: document.getElementById('edit-delegated-description').value,
+                        project: document.getElementById('edit-delegated-project').value,
+                        dueDate: document.getElementById('edit-delegated-due-date').value,
+                        urgent: false,
+                        important: false,
+                        duration: '',
+                        status: 'active',
+                        createdAt: new Date().toISOString(),
+                        subtasks: []
+                    };
+                    
+                    tasks.push(newTask);
+                    delegatedTasks = delegatedTasks.filter(t => t.id !== taskId);
+                }
+            } else {
+                // Update delegated task
+                const task = delegatedTasks.find(t => t.id === taskId);
+                if (task) {
+                    task.title = document.getElementById('edit-delegated-title').value;
+                    task.description = document.getElementById('edit-delegated-description').value;
+                    task.owner = document.getElementById('edit-delegated-owner').value;
+                    task.dueDate = document.getElementById('edit-delegated-due-date').value;
+                    task.project = document.getElementById('edit-delegated-project').value;
+                    task.followUpSchedule = document.getElementById('edit-delegated-followup').value;
+                    task.status = document.getElementById('edit-delegated-status').value;
+                }
+            }
+            
+            saveData();
+            updateDashboard();
+            renderDelegatedTasks();
+            renderMyTasks();
+            closeModal('edit-delegated-modal');
+        });
+
+        function checkFollowUps() {
+            updateDashboard();
+        }
+
+        // Note: saveData() and loadData() are defined above with cloud sync integration
+    </script>
+</body>
+</html>
